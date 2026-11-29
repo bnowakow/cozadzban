@@ -22,6 +22,7 @@ data class ArticleInput(
     val quote: String? = null,
 
     val publishedAt: Instant? = null,
+    val dzban: String? = null,
 )
 
 internal fun ArticleInput.withoutFacebookImportMarkerQuote(): ArticleInput =

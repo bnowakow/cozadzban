@@ -384,6 +384,7 @@ class FacebookProfileArticleImporter(
                         facebookPostUrl = candidate.sourcePostUrl,
                         language = language,
                         logs = candidateProposalLogs(candidate),
+                        dzban = candidate.dzban,
                     )
                 } else {
                     val language = guessCandidateLanguage(candidate)
@@ -413,6 +414,7 @@ class FacebookProfileArticleImporter(
                         facebookPostUrl = candidate.sourcePostUrl,
                         language = language,
                         logs = candidateProposalLogs(candidate),
+                        dzban = candidate.dzban,
                     )
                 }
             }
@@ -1111,9 +1113,12 @@ class FacebookProfileArticleImporter(
         val posts = collectPostContainers(driver)
         val markers = candidateMarkerPhrases()
         val markedPosts = posts.mapNotNull { element ->
-            val text = elementText(element)?.cleanText() ?: return@mapNotNull null
+            val originalText = elementText(element) ?: return@mapNotNull null
+            val text = originalText.cleanText()
             if (markers.none { text.contains(it, ignoreCase = true) }) return@mapNotNull null
-            MarkedFacebookPost(element, text)
+            val message = runCatching { element.findElement(By.cssSelector("[data-ad-preview='message']")) }
+                .getOrNull()?.let(::elementText) ?: originalText
+            MarkedFacebookPost(element, text, parseFacebookDzbanName(message))
         }
         logger.info(
             "FB_IMPORT_MARKED_POSTS_DISCOVERED containers={} marked={} markers={}",
@@ -1132,7 +1137,7 @@ class FacebookProfileArticleImporter(
                 markedPost.text,
             )
                 ?: return@mapIndexedNotNull null
-            FacebookPostCandidate(postUrl.url, markedPost.text, postUrl.sourcePostUrl)
+            FacebookPostCandidate(postUrl.url, markedPost.text, postUrl.sourcePostUrl, dzban = markedPost.dzban)
         }.distinctBy { it.url }
     }
 
@@ -2588,6 +2593,7 @@ class FacebookProfileArticleImporter(
                     url = candidate.url,
                     language = candidate.language,
                     quote = null,
+                    dzban = candidate.dzban,
                 ),
                 creatorId,
             )
@@ -2633,6 +2639,7 @@ class FacebookProfileArticleImporter(
                         url = candidate.url,
                         language = candidate.language,
                         quote = null,
+                        dzban = candidate.dzban,
                     )
                 )
                 .retrieve()
@@ -3072,6 +3079,7 @@ class FacebookProfileArticleImporter(
         val text: String,
         val sourcePostUrl: String? = null,
         val language: String = "",
+        val dzban: String? = null,
     ) {
         constructor(url: String, text: String) : this(url, text, null, "")
         constructor(url: String, text: String, sourcePostUrl: String?) : this(url, text, sourcePostUrl, "")
@@ -3091,6 +3099,7 @@ class FacebookProfileArticleImporter(
     private data class MarkedFacebookPost(
         val element: WebElement,
         val text: String,
+        val dzban: String?,
     )
 
     private data class ElementDiagnostic(

@@ -116,6 +116,7 @@ class FacebookArticleProposalService(
                 facebookPostUrl = proposal.facebookPostUrl?.trim()?.takeIf { it.isNotBlank() },
                 guessedLanguage = language,
                 logsCompressed = GzipTextCodec.compress(proposalLogs),
+                dzban = proposal.dzban?.trim()?.ifEmpty { null },
             )
             if (request.importType == FacebookImportType.APIFY) {
                 when (autoAcceptProposal(inserted, AutoAcceptReason.APIFY_NEW_PROPOSAL)) {
@@ -345,12 +346,23 @@ class FacebookArticleProposalService(
     fun logsFor(id: Long): String =
         GzipTextCodec.decompress(findById(id).logsCompressed)
 
-    fun accept(id: Long, correctedLanguage: String, decidedByUserId: Long): FacebookArticleProposal {
+    fun accept(
+        id: Long,
+        correctedLanguage: String,
+        decidedByUserId: Long,
+        reviewedDzban: String? = null,
+    ): FacebookArticleProposal {
         val proposal = findById(id)
         require(proposal.status != FacebookArticleProposalStatus.ACCEPTED) {
             "Facebook article proposal $id is already accepted"
         }
         val language = ArticleService.normalizeLanguage(correctedLanguage)
+        val dzban = if (reviewedDzban == null) proposal.dzban else reviewedDzban.trim().ifEmpty { null }
+        if (dzban != proposal.dzban) {
+            require(proposalRepository.saveReviewedDzban(id, dzban)) {
+                "Facebook article proposal $id is no longer editable"
+            }
+        }
         if (articleService.existsByUrl(proposal.canonicalArticleUrl)) {
             LOG.info("Facebook article proposal {} already exists before accepting", id)
             return markAlreadyExists(id, proposal, decidedByUserId, language, proposal.canonicalArticleUrl)
@@ -362,6 +374,7 @@ class FacebookArticleProposalService(
                     url = proposal.canonicalArticleUrl,
                     language = language,
                     quote = null,
+                    dzban = dzban,
                 ),
                 bot.id!!,
             )
@@ -497,6 +510,7 @@ class FacebookArticleProposalService(
                     url = proposal.canonicalArticleUrl,
                     language = language,
                     quote = null,
+                    dzban = proposal.dzban,
                 ),
                 bot.id!!,
             )

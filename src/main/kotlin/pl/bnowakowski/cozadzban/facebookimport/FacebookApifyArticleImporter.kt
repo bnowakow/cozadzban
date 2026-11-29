@@ -349,6 +349,7 @@ class FacebookApifyArticleImporter(
     private fun proposalsFromItem(importRunId: String, item: JsonNode): List<FacebookProposalSubmission> {
         val allText = textualValues(item).joinToString("\n")
         if (!containsMarker(allText)) return emptyList()
+        val dzban = parseFacebookDzbanName(item.path("text").asText(""))
         val facebookPostUrl = firstString(item, "url", "postUrl", "facebookUrl", "link")?.takeIf { isFacebookUrl(it) }
         return proposalUrlsFromItem(item)
             .map { url ->
@@ -357,6 +358,7 @@ class FacebookApifyArticleImporter(
                     articleUrl = url,
                     facebookPostUrl = facebookPostUrl,
                     language = normalizedLanguage(),
+                    dzban = dzban,
                     logs = "source=apify\nactorId=${properties.apify.actorId}\nfacebookPostUrl=${facebookPostUrl ?: "<none>"}",
                 )
             }.toList()

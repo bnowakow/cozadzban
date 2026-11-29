@@ -82,6 +82,7 @@ data class FacebookArticleProposal(
     val submittedAt: Instant,
     val lastSeenAt: Instant,
     val logsCompressed: ByteArray?,
+    val dzban: String? = null,
 ) {
     val effectiveLanguage: String
         get() = correctedLanguage ?: guessedLanguage
@@ -93,6 +94,7 @@ data class FacebookProposalSubmission(
     val facebookPostUrl: String?,
     val language: String,
     val logs: String?,
+    val dzban: String? = null,
 )
 
 data class FacebookProposalBatchRequest(

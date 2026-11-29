@@ -20,6 +20,7 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout
 import com.vaadin.flow.component.orderedlayout.VerticalLayout
 import com.vaadin.flow.component.select.Select
 import com.vaadin.flow.component.textfield.TextArea
+import com.vaadin.flow.component.textfield.TextField
 import com.vaadin.flow.router.PageTitle
 import com.vaadin.flow.router.Route
 import jakarta.annotation.security.RolesAllowed
@@ -330,6 +331,12 @@ class FacebookArticleProposalView(
         val language = LanguagePicker(languageFlagCache, articleRepository.findDistinctLanguages(), proposal.effectiveLanguage)
         language.width = "12rem"
 
+        val dzbanField = TextField("Dzban (optional)").apply {
+            value = proposal.dzban.orEmpty()
+            isReadOnly = proposal.status == FacebookArticleProposalStatus.ACCEPTED
+            setWidthFull()
+        }
+
         val logArea = TextArea("Logs")
         logArea.value = logs
         logArea.isReadOnly = true
@@ -373,11 +380,13 @@ class FacebookArticleProposalView(
             acceptButton.isEnabled = false
             rejectButton.isEnabled = false
             language.setReadOnly(true)
+            val dzban = dzbanField.value
+            dzbanField.isReadOnly = true
             actionStatus.text = if (retrying) "Retrying import..." else "Accepting proposal..."
 
             CompletableFuture
                 .supplyAsync {
-                    proposalService.accept(proposalId, languageValue, currentUser.id!!)
+                    proposalService.accept(proposalId, languageValue, currentUser.id!!, dzban)
                 }
                 .whenComplete { updated, failure ->
                     currentUi.access {
@@ -395,6 +404,7 @@ class FacebookArticleProposalView(
                             acceptButton.isEnabled = proposal.status != FacebookArticleProposalStatus.ACCEPTED
                             rejectButton.isEnabled = proposal.status != FacebookArticleProposalStatus.ACCEPTED
                             language.setReadOnly(false)
+                            dzbanField.isReadOnly = false
                             actionStatus.text = ""
                             refreshGrid()
                             showError(failure.cause?.message ?: failure.message ?: "Failed to accept proposal")
@@ -414,7 +424,7 @@ class FacebookArticleProposalView(
         val actions = HorizontalLayout(acceptButton, rejectButton, closeButton, actionStatus)
         actions.defaultVerticalComponentAlignment = Alignment.CENTER
 
-        val content = VerticalLayout(articleLink, facebookLink, language, logArea, actions)
+        val content = VerticalLayout(articleLink, facebookLink, language, dzbanField, logArea, actions)
         content.addClassName("czj-admin-dialog-content")
         content.setWidthFull()
         dialog.add(content)

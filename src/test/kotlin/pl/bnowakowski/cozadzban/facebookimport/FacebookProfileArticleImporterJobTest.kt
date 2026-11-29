@@ -718,7 +718,7 @@ class FacebookProfileArticleImporterJobTest {
     }
 
     @Test
-    fun `facebook marker phrase is not sent as quote when creating imported article`() {
+    fun `facebook import sends the dzban name without using the marker as a quote`() {
         val importer = FacebookProfileArticleImporter(
             FacebookImportProperties(markerPhrase = "co za dzban", language = "pl"),
             appUserRepository,
@@ -740,13 +740,15 @@ class FacebookProfileArticleImporterJobTest {
             String::class.java,
             String::class.java,
             String::class.java,
+            String::class.java,
         )
         constructor.isAccessible = true
         val candidate = constructor.newInstance(
             "https://example.com/article",
-            "co za dzban",
+            "co za dzban=Jan Kowalski",
             "https://www.facebook.com/source/posts/123",
             "pl",
+            "Jan Kowalski",
         )
         val method = importer.javaClass.getDeclaredMethod("createArticle", candidateClass, Long::class.javaPrimitiveType)
         method.isAccessible = true
@@ -756,6 +758,7 @@ class FacebookProfileArticleImporterJobTest {
         val inputCaptor = argumentCaptor<ArticleInput>()
         verify(articleService).create(inputCaptor.capture(), org.mockito.kotlin.eq(7L))
         assertNull(inputCaptor.firstValue.quote)
+        assertEquals("Jan Kowalski", inputCaptor.firstValue.dzban)
     }
 
     @Test
@@ -805,6 +808,7 @@ class FacebookProfileArticleImporterJobTest {
                 String::class.java,
                 String::class.java,
                 String::class.java,
+                String::class.java,
             )
             constructor.isAccessible = true
             val candidate = constructor.newInstance(
@@ -812,6 +816,7 @@ class FacebookProfileArticleImporterJobTest {
                 "Co za dzban What a pitcher https://tvn24.pl/biznes/ze-swiata/donald-trump-pytany-o-tajwan-powiedzialem-ze-nie-rozmawiam-o-tym-st9050825",
                 "https://www.facebook.com/source/posts/123",
                 "pl",
+                null,
             )
             val method = importer.javaClass.getDeclaredMethod("createArticle", candidateClass, Long::class.javaPrimitiveType)
             method.isAccessible = true
@@ -871,6 +876,7 @@ class FacebookProfileArticleImporterJobTest {
                 String::class.java,
                 String::class.java,
                 String::class.java,
+                String::class.java,
             )
             constructor.isAccessible = true
             val candidate = constructor.newInstance(
@@ -878,6 +884,7 @@ class FacebookProfileArticleImporterJobTest {
                 "Co za dzban What a pitcher https://example.com/slow",
                 "https://www.facebook.com/source/posts/123",
                 "pl",
+                null,
             )
             val method = importer.javaClass.getDeclaredMethod("createArticle", candidateClass, Long::class.javaPrimitiveType)
             method.isAccessible = true

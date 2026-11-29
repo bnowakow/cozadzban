@@ -126,7 +126,7 @@ class ArticleRepositoryCustomImpl(
         val tieBreaker = if (sortField == "publishedAt") " NULLS LAST, created_at DESC" else ""
         // column and direction are from a closed allowlist — safe to interpolate
         val sql = """
-            SELECT id, url, language, title, thumbnail, favicon, lead, quote, ai_summary, publisher_url,
+            SELECT id, url, language, title, thumbnail, favicon, lead, quote, dzban, ai_summary, publisher_url,
                    created_by_user_id, source_import_type, source_import_run_id, source_facebook_proposal_id, created_at, published_at
               FROM article
              $whereClause
@@ -152,7 +152,7 @@ class ArticleRepositoryCustomImpl(
         val hasLanguageFilter = !language.isNullOrBlank()
         val sql = if (hasLanguageFilter) {
             """
-                SELECT id, url, language, title, thumbnail, favicon, lead, quote, ai_summary, publisher_url,
+                SELECT id, url, language, title, thumbnail, favicon, lead, quote, dzban, ai_summary, publisher_url,
                        created_by_user_id, source_import_type, source_import_run_id, source_facebook_proposal_id, created_at, published_at
                   FROM article
                  WHERE language = :language
@@ -160,7 +160,7 @@ class ArticleRepositoryCustomImpl(
             """.trimIndent()
         } else {
             """
-                SELECT id, url, language, title, thumbnail, favicon, lead, quote, ai_summary, publisher_url,
+                SELECT id, url, language, title, thumbnail, favicon, lead, quote, dzban, ai_summary, publisher_url,
                        created_by_user_id, source_import_type, source_import_run_id, source_facebook_proposal_id, created_at, published_at
                   FROM article
                  ORDER BY created_at DESC
@@ -198,7 +198,7 @@ class ArticleRepositoryCustomImpl(
     override fun findFaviconBackfillCandidates(limit: Int): List<Article> =
         jdbc.query(
             """
-                SELECT id, url, language, title, thumbnail, favicon, lead, quote, ai_summary, publisher_url,
+                SELECT id, url, language, title, thumbnail, favicon, lead, quote, dzban, ai_summary, publisher_url,
                        created_by_user_id, source_import_type, source_import_run_id, source_facebook_proposal_id, created_at, published_at
                   FROM article
                  WHERE favicon IS NULL
@@ -250,7 +250,7 @@ class ArticleRepositoryCustomImpl(
     override fun findFacebookDuplicateCandidatesByPublishedAt(publishedAt: Instant): List<ArticleDuplicateCandidate> =
         jdbc.query(
             """
-                SELECT a.id, a.url, a.language, a.title, a.thumbnail, a.favicon, a.lead, a.quote, a.ai_summary, a.publisher_url,
+                SELECT a.id, a.url, a.language, a.title, a.thumbnail, a.favicon, a.lead, a.quote, a.dzban, a.ai_summary, a.publisher_url,
                        a.created_by_user_id, a.source_import_type, a.source_import_run_id, a.source_facebook_proposal_id, a.created_at, a.published_at, c.content
                   FROM article a
                   LEFT JOIN article_content c ON c.article_id = a.id
@@ -317,6 +317,7 @@ class ArticleRepositoryCustomImpl(
                 favicon         = rs.getString("favicon"),
                 lead            = rs.getString("lead"),
                 quote           = rs.getString("quote"),
+                dzban           = rs.getString("dzban"),
                 aiSummary       = rs.getString("ai_summary"),
                 createdByUserId = rs.getLong("created_by_user_id"),
                 sourceImportType = rs.getString("source_import_type"),

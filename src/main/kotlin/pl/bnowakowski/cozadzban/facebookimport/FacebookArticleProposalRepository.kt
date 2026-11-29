@@ -574,7 +574,7 @@ class FacebookArticleProposalRepository(
     fun findAcceptedFromSamePost(id: Long, importRunId: String, facebookPostUrl: String): FacebookArticleProposal? =
         jdbc.query(
             """SELECT id, candidate_id, import_run_id, import_type, article_url, canonical_article_url,
-                      facebook_post_url, guessed_language, corrected_language, status, article_id,
+                      facebook_post_url, guessed_language, corrected_language, dzban, status, article_id,
                       decided_by_user_id, decided_at, accepted_by, accepted_at, accepted_reason,
                       submitted_at, last_seen_at, logs_compressed
                  FROM facebook_article_proposal
@@ -595,19 +595,20 @@ class FacebookArticleProposalRepository(
         guessedLanguage: String,
         logsCompressed: ByteArray?,
         importType: FacebookImportType = FacebookImportType.SELENIUM,
+        dzban: String? = null,
     ): FacebookArticleProposal =
         jdbc.query(
             """
                 INSERT INTO facebook_article_proposal(
                     candidate_id, import_run_id, import_type, article_url, canonical_article_url,
-                    facebook_post_url, guessed_language, logs_compressed
+                    facebook_post_url, guessed_language, logs_compressed, dzban
                 )
                 VALUES (
                     :candidateId, :importRunId, :importType, :articleUrl, :canonicalArticleUrl,
-                    :facebookPostUrl, :guessedLanguage, :logsCompressed
+                    :facebookPostUrl, :guessedLanguage, :logsCompressed, :dzban
                 )
                 RETURNING id, candidate_id, import_run_id, import_type, article_url, canonical_article_url,
-                          facebook_post_url, guessed_language, corrected_language, status, article_id,
+                          facebook_post_url, guessed_language, corrected_language, dzban, status, article_id,
                           decided_by_user_id, decided_at, accepted_by, accepted_at, accepted_reason,
                           submitted_at, last_seen_at, logs_compressed
             """.trimIndent(),
@@ -619,9 +620,20 @@ class FacebookArticleProposalRepository(
                 .addValue("canonicalArticleUrl", canonicalArticleUrl)
                 .addValue("facebookPostUrl", facebookPostUrl)
                 .addValue("guessedLanguage", guessedLanguage)
-                .addValue("logsCompressed", logsCompressed),
+                .addValue("logsCompressed", logsCompressed)
+                .addValue("dzban", dzban),
             PROPOSAL_ROW_MAPPER,
         ).single()
+
+    fun saveReviewedDzban(id: Long, dzban: String?): Boolean =
+        jdbc.update(
+            """
+                UPDATE facebook_article_proposal
+                   SET dzban = :dzban
+                 WHERE id = :id AND (status IS NULL OR status <> :accepted)
+            """.trimIndent(),
+            mapOf("id" to id, "dzban" to dzban, "accepted" to FacebookArticleProposalStatus.ACCEPTED.name),
+        ) == 1
 
     fun updateSeen(
         id: Long,
@@ -802,7 +814,7 @@ class FacebookArticleProposalRepository(
     private companion object {
         const val SELECT_PROPOSAL_SQL = """
             SELECT id, candidate_id, import_run_id, import_type, article_url, canonical_article_url,
-                   facebook_post_url, guessed_language, corrected_language, status, article_id,
+                   facebook_post_url, guessed_language, corrected_language, dzban, status, article_id,
                    decided_by_user_id, decided_at, accepted_by, accepted_at, accepted_reason,
                    submitted_at, last_seen_at, logs_compressed
               FROM facebook_article_proposal
@@ -819,6 +831,7 @@ class FacebookArticleProposalRepository(
                 facebookPostUrl = rs.getString("facebook_post_url"),
                 guessedLanguage = rs.getString("guessed_language"),
                 correctedLanguage = rs.getString("corrected_language"),
+                dzban = rs.getString("dzban"),
                 status = rs.getString("status")?.let(FacebookArticleProposalStatus::valueOf),
                 articleId = rs.getLongOrNull("article_id"),
                 decidedByUserId = rs.getLongOrNull("decided_by_user_id"),

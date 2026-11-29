@@ -27,4 +27,5 @@ data class Article(
     val publishedAt: Instant? = null,
     @ReadOnlyProperty val createdAt: Instant? = null,
     val publisherUrl: String? = null,
+    val dzban: String? = null,
 )

@@ -937,10 +937,12 @@ html[theme~="dark"] .czj-article-card {
 }
 
 .czj-article-meta {
+  flex-wrap: wrap;
   min-height: 1.5rem;
 }
 
-.czj-import-source-badge {
+.czj-import-source-badge,
+.czj-dzban-pill {
   border: 1px solid var(--lumo-contrast-20pct);
   border-radius: 999px;
   color: var(--lumo-secondary-text-color);
@@ -950,6 +952,11 @@ html[theme~="dark"] .czj-article-card {
   line-height: 1;
   padding: 0.18rem 0.45rem;
   white-space: nowrap;
+}
+
+.czj-dzban-pill {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .czj-article-title {

@@ -1144,6 +1144,9 @@ class ArticleListView(
         date.element.style.set("color", "var(--lumo-secondary-text-color)")
 
         row.add(source, dot, date)
+        article.dzban?.let { name ->
+            row.add(Span("Dzban: $name").apply { addClassName("czj-dzban-pill") })
+        }
         if (isAuthenticated) {
             article.sourceImportType
                 ?.let(::facebookImportTypeLabel)
@@ -1749,6 +1752,10 @@ class ArticleListView(
         quoteField.minHeight = "7rem"
         quoteField.maxHeight = "12rem"
         quoteField.value = article.quote ?: ""
+        val dzbanField = TextField("Dzban (optional)").apply {
+            value = article.dzban.orEmpty()
+            setWidthFull()
+        }
 
         val publishedAtPicker = DateTimePicker("Published at (optional — clear to remove)")
         publishedAtPicker.width = "22rem"
@@ -1831,6 +1838,7 @@ class ArticleListView(
                     "lead" to lead,
                     "publisherUrl" to publisherUrl,
                     "quote" to quote,
+                    "dzban" to dzbanField.value,
                     "publishedAt" to publishedAt?.toString(),
                     "content" to content,
                 )
@@ -1873,7 +1881,7 @@ class ArticleListView(
         actions.addClassName("czj-edit-article-actions")
 
         val fields = VerticalLayout(titleField, leadField, publisherUrlField, language,
-            quoteField, publishedAtControls, contentField, actions)
+            quoteField, dzbanField, publishedAtControls, contentField, actions)
         fields.addClassNames("czj-dialog-content", "czj-edit-article-content")
         contentField.addClassName("czj-cache-content-field")
         dialog.add(fields)

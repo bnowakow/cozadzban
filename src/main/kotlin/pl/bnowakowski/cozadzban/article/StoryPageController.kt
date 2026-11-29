@@ -160,6 +160,7 @@ class StoryPageController(
             main > p, blockquote{max-width:72ch;font-size:clamp(1rem,2.25vw,1.125rem)}
             .image-credit{color:var(--czj-muted);font-size:.85rem;margin:.35rem 0 1rem}
             .back{display:inline-block;margin-bottom:1rem;font-weight:700}
+            .czj-dzban-pill{border:1px solid var(--czj-muted);border-radius:999px;padding:.18rem .45rem;font-size:.75rem;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
             .story-meta{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;color:var(--czj-muted);font-size:.9rem}
             .source-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:1.35rem;height:1.35rem;overflow:hidden;border-radius:50%;background:var(--czj-politics-bg);color:var(--czj-politics-text);font-size:.75rem;font-weight:700}
             .source-icon img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
@@ -198,6 +199,9 @@ class StoryPageController(
                 meta.appendElement("span").text(if (polish) "Dodano" else "Added")
             }
             meta.appendElement("time").attr("datetime", date.toString()).text(dateLabel)
+        }
+        article.dzban?.let { name ->
+            meta.appendElement("span").addClass("czj-dzban-pill").text("Dzban: $name")
         }
         main.appendElement("h1").text(title)
         if (isAdmin && article.id != null) {

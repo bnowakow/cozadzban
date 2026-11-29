@@ -139,6 +139,7 @@ class ArticleService(
                     url = url,
                     language = language,
                     quote = sanitizedInput.quote,
+                    dzban = sanitizedInput.dzban?.trim()?.ifEmpty { null },
                     title = title,
                     thumbnail = enrichment.thumbnail,
                     favicon = enrichment.favicon,
@@ -216,6 +217,7 @@ class ArticleService(
                 url = url,
                 language = language,
                 quote = sanitizedInput.quote,
+                dzban = sanitizedInput.dzban?.trim()?.ifEmpty { null } ?: existing.dzban,
                 title = title,
                 thumbnail = enrichment.thumbnail,
                 favicon = enrichment.favicon,
@@ -241,6 +243,13 @@ class ArticleService(
         val urlPresent = patch.containsKey("url")
         val languagePresent = patch.containsKey("language")
         val quotePresent = patch.containsKey("quote")
+        val dzban = if (patch.containsKey("dzban")) {
+            val value = patch["dzban"]
+            require(value == null || value is String) { "dzban must be a string or null" }
+            (value as String?)?.trim()?.ifEmpty { null }
+        } else {
+            existing.dzban
+        }
         val titlePresent = patch.containsKey("title")
         val leadPresent = patch.containsKey("lead")
         val publisherUrlPresent = patch.containsKey("publisherUrl")
@@ -374,6 +383,7 @@ class ArticleService(
                 url = newUrl,
                 language = newLanguage,
                 quote = newQuote,
+                dzban = dzban,
                 title = if (titlePresent) patchedTitle else newTitle,
                 thumbnail = newThumbnail,
                 favicon = newFavicon,

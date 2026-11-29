@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
@@ -146,7 +147,7 @@ class FacebookArticleProposalServiceTest {
         val eventingService = proposalService(publisher)
         whenever(articleService.existsByUrl("https://example.com/new-story")).thenReturn(false)
         whenever(proposalRepository.findByCanonicalArticleUrl("https://example.com/new-story")).thenReturn(null)
-        whenever(proposalRepository.insert(any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(
+        whenever(proposalRepository.insert(any(), any(), any(), any(), any(), any(), any(), any(), anyOrNull())).thenReturn(
             proposal(status = null, logsCompressed = GzipTextCodec.compress("candidate logs")),
         )
 
@@ -445,7 +446,7 @@ class FacebookArticleProposalServiceTest {
     fun `apify submit batch auto accepts a newly inserted proposal`() {
         whenever(articleService.existsByUrl("https://example.com/apify-story")).thenReturn(false, false)
         whenever(proposalRepository.findByCanonicalArticleUrl("https://example.com/apify-story")).thenReturn(null)
-        whenever(proposalRepository.insert(any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(
+        whenever(proposalRepository.insert(any(), any(), any(), any(), any(), any(), any(), any(), anyOrNull())).thenReturn(
             proposal(status = null, importType = FacebookImportType.APIFY, importRunId = "run-apify"),
         )
         whenever(appUserRepository.findByEmail("facebook-import-bot@cozadzban.pl")).thenReturn(
@@ -495,7 +496,7 @@ class FacebookArticleProposalServiceTest {
     fun `apify keeps other proposals when one article cannot be enriched`() {
         val blockedUrl = "https://www.telegraph.co.uk/story"
         val goodUrl = "https://example.com/story"
-        whenever(proposalRepository.insert(any(), any(), any(), any(), any(), any(), any(), any()))
+        whenever(proposalRepository.insert(any(), any(), any(), any(), any(), any(), any(), any(), anyOrNull()))
             .thenReturn(
                 proposal(status = null, importType = FacebookImportType.APIFY, importRunId = "run-apify")
                     .copy(articleUrl = blockedUrl, canonicalArticleUrl = blockedUrl, guessedLanguage = "en"),
