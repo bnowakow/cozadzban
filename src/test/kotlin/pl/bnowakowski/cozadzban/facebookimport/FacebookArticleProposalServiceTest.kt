@@ -94,7 +94,7 @@ class FacebookArticleProposalServiceTest {
 
         assertEquals(0, response.submitted)
         assertEquals(1, response.skippedExisting)
-        verify(proposalRepository, never()).insert(any(), any(), any(), any(), any(), any(), any(), any())
+        verify(proposalRepository, never()).insert(any(), any(), any(), any(), any(), any(), any(), any(), anyOrNull())
         verify(runRepository).recordBatch("run-1", 1, 0, 1, null, 1, 1, FacebookImportType.SELENIUM)
     }
 
