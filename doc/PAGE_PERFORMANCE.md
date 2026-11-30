@@ -176,9 +176,10 @@ The lead feed card requests its image eagerly at high priority. Later cards
 retain lazy loading. Cards with a usable source thumbnail skip the generated
 image status lookup.
 
-Story images request high priority. Generated illustrations expose a 600-pixel
-JPEG and the existing 1200-pixel JPEG so the browser can choose based on the
-displayed width and pixel density. The HTML reserves the generated image's
+Story images request high priority. Both the feed and story expose a
+600-pixel JPEG and the existing 1200-pixel JPEG for generated illustrations,
+with sizes reflecting each layout. The browser chooses based on displayed
+width and pixel density. Story HTML reserves the generated image's
 1200:630 aspect ratio. New illustrations prepare both JPEGs when stored.
 Existing illustrations create the smaller copy on demand. Source thumbnails
 keep their existing local copy and original aspect ratio.

@@ -1079,6 +1079,11 @@ class ArticleListView(
             imageLink.element.setAttribute("rel", "noopener noreferrer")
             val image = Image(imageUrl, article.title ?: "")
             image.width = "100%"
+            if (generatedImage) {
+                val mobileImage = imageUrl.replace(".jpg", "/600.jpg")
+                image.element.setAttribute("srcset", "$mobileImage 600w, $imageUrl 1200w")
+                image.element.setAttribute("sizes", "(max-width: 42rem) 100vw, 42rem")
+            }
             if (article.id != null && article.id == leadingArticleId) {
                 image.element.setAttribute("loading", "eager")
                 image.element.setAttribute("fetchpriority", "high")
