@@ -91,7 +91,13 @@ class StoryPageControllerTest {
             StoryPageController(articles, articleImages = images, generatedImages = generated).story(42).body.orEmpty(),
         )
 
-        assertEquals("/generated-images/42.jpg?v=123", doc.selectFirst("main > img")?.attr("src"))
+        assertTrue(doc.selectFirst("head > style")?.data()?.contains("main > img{display:block;max-width:100%;height:auto") == true)
+        val image = doc.selectFirst("main > img")
+        assertEquals("/generated-images/42.jpg?v=123", image?.attr("src"))
+        assertEquals("/generated-images/42/600.jpg?v=123 600w, /generated-images/42.jpg?v=123 1200w", image?.attr("srcset"))
+        assertEquals("high", image?.attr("fetchpriority"))
+        assertEquals("1200", image?.attr("width"))
+        assertEquals("630", image?.attr("height"))
         assertEquals(
             "https://cozadzban.pl/generated-images/42.png",
             doc.selectFirst("meta[property=og:image]")?.attr("content"),

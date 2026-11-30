@@ -68,17 +68,22 @@ class CodexArticleImageGenerator(
      * Smaller JPEG copy of the stored PNG for the website. The PNG stays untouched for Facebook.
      * The copy is created on first use and rebuilt whenever the PNG is newer than it.
      */
-    fun webImage(articleId: Long): ByteArray? = runCatching {
+    fun webImage(articleId: Long): ByteArray? = webImage(articleId, mobile = false)
+
+    fun mobileWebImage(articleId: Long): ByteArray? = webImage(articleId, mobile = true)
+
+    private fun webImage(articleId: Long, mobile: Boolean): ByteArray? = runCatching {
         val png = pngPath(articleId)
         if (!Files.isRegularFile(png, LinkOption.NOFOLLOW_LINKS) || Files.size(png) !in 1L..MAX_IMAGE_BYTES) {
             return@runCatching null
         }
         val pngTime = Files.getLastModifiedTime(png)
-        val jpg = webPath(articleId)
+        val jpg = png.resolveSibling(if (mobile) "article-$articleId-600.jpg" else "article-$articleId.jpg")
         if (Files.isRegularFile(jpg, LinkOption.NOFOLLOW_LINKS) && Files.getLastModifiedTime(jpg) >= pngTime) {
             return@runCatching Files.readAllBytes(jpg)
         }
-        val bytes = encodeWebJpeg(ImageIO.read(png.toFile()) ?: return@runCatching null)
+        val source = ImageIO.read(png.toFile()) ?: return@runCatching null
+        val bytes = encodeWebJpeg(source, if (mobile) 600 else source.width)
         val temporary = Files.createTempFile(jpg.parent, "article-$articleId-", ".jpg")
         try {
             Files.write(temporary, bytes)
@@ -113,11 +118,10 @@ class CodexArticleImageGenerator(
             Files.deleteIfExists(temporary)
         }
         webImage(articleId)
+        mobileWebImage(articleId)
     }
 
     private fun pngPath(articleId: Long): Path = Path.of(assetDir).resolve("article-$articleId.png")
-
-    private fun webPath(articleId: Long): Path = Path.of(assetDir).resolve("article-$articleId.jpg")
 
     /** Returns a Facebook-sized PNG or a classified failure for the job queue. */
     fun generate(article: Article, content: ArticleContent?, promptNote: String?): ArticleImageGenerationResult {
@@ -291,13 +295,19 @@ class CodexArticleImageGenerator(
         return ByteArrayOutputStream().also { ImageIO.write(canvas, "png", it) }.toByteArray()
     }
 
-    private fun encodeWebJpeg(source: BufferedImage): ByteArray {
-        // JPEG has no alpha channel; draw onto an opaque RGB canvas first.
-        val rgb = if (source.type == BufferedImage.TYPE_INT_RGB) source else
-            BufferedImage(source.width, source.height, BufferedImage.TYPE_INT_RGB).also { canvas ->
+    private fun encodeWebJpeg(source: BufferedImage, maxWidth: Int): ByteArray {
+        val width = minOf(source.width, maxWidth)
+        val height = (source.height.toLong() * width / source.width).toInt().coerceAtLeast(1)
+        // JPEG has no alpha channel; resize onto an opaque RGB canvas when needed.
+        val rgb = if (width == source.width && source.type == BufferedImage.TYPE_INT_RGB) source else
+            BufferedImage(width, height, BufferedImage.TYPE_INT_RGB).also { canvas ->
                 val graphics = canvas.createGraphics()
                 try {
-                    graphics.drawImage(source, 0, 0, java.awt.Color.WHITE, null)
+                    graphics.setRenderingHint(
+                        java.awt.RenderingHints.KEY_INTERPOLATION,
+                        java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC,
+                    )
+                    graphics.drawImage(source, 0, 0, width, height, java.awt.Color.WHITE, null)
                 } finally {
                     graphics.dispose()
                 }

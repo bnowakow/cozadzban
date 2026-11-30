@@ -128,6 +128,7 @@ class ArticleListView(
     private val cacheDerivedTitleIds = mutableMapOf<Long, Boolean>()
     private var lastFacebookCreatedId: Long? = null
 
+    private var leadingArticleId: Long? = null
     private var dataProvider = createDataProvider()
 
     private fun createDataProvider() = DataProvider.fromCallbacks<Article>(
@@ -145,6 +146,7 @@ class ArticleListView(
                 page, requestedLimit, "publishedAt", "desc",
                 language, publishedFrom, publishedTo, createdFrom, createdTo,
             )
+            if (requestedOffset == 0) leadingArticleId = articles.firstOrNull()?.id
             logFacebookPhotoFeedFetch(
                 page = page,
                 requestedLimit = requestedLimit,
@@ -1062,8 +1064,8 @@ class ArticleListView(
             ?.takeIf { FacebookArticleImageGenerationRepository.hasUsableSourceThumbnail(it) }
         // The article's own thumbnail wins; the AI illustration only stands in when there is none
         // (it may exist only because Meta refused the thumbnail for the Page post).
-        val hasGeneratedImage = article.id?.let { articleImages?.status(it) == "GENERATED" } == true
-        val generatedImage = sourceThumbnail == null && hasGeneratedImage
+        val generatedImage = sourceThumbnail == null &&
+            article.id?.let { articleImages?.status(it) == "GENERATED" } == true
         val thumbnail = when {
             // The smaller, versioned JPEG copy; the full PNG stays for Facebook and link previews.
             generatedImage -> generatedImages?.webImageUrl(article.id!!) ?: "/generated-images/${article.id}.jpg"
@@ -1077,8 +1079,12 @@ class ArticleListView(
             imageLink.element.setAttribute("rel", "noopener noreferrer")
             val image = Image(imageUrl, article.title ?: "")
             image.width = "100%"
-            // Only download images as cards approach the viewport.
-            image.element.setAttribute("loading", "lazy")
+            if (article.id != null && article.id == leadingArticleId) {
+                image.element.setAttribute("loading", "eager")
+                image.element.setAttribute("fetchpriority", "high")
+            } else {
+                image.element.setAttribute("loading", "lazy")
+            }
             image.element.setAttribute("decoding", "async")
             image.element.style.set("display", "block")
             image.element.style.set("aspect-ratio", "1 / 1")
@@ -1933,6 +1939,7 @@ class ArticleListView(
     }
 
     private fun refreshData() {
+        leadingArticleId = null
         dataProvider = createDataProvider()
         feed.setDataProvider(dataProvider)
         feed.dataCommunicator.reset()

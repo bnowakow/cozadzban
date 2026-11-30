@@ -169,3 +169,22 @@ mark this one done.
 5. Decide whether the [front-page cache](FRONT_PAGE_CACHE_PLAN.md) is worth
    building. It was deferred because database queries take under 3 ms. Build
    it only if the new data shows the server side matters.
+
+### Feed and story image loading
+
+The lead feed card requests its image eagerly at high priority. Later cards
+retain lazy loading. Cards with a usable source thumbnail skip the generated
+image status lookup.
+
+Story images request high priority. Generated illustrations expose a 600-pixel
+JPEG and the existing 1200-pixel JPEG so the browser can choose based on the
+displayed width and pixel density. The HTML reserves the generated image's
+1200:630 aspect ratio. New illustrations prepare both JPEGs when stored.
+Existing illustrations create the smaller copy on demand. Source thumbnails
+keep their existing local copy and original aspect ratio.
+
+The 30 November report attempt was blocked by Docker access and local
+connectivity. The November follow-up remains open. Compare cold and repeat
+mobile loads for the feed and for stories with each image type. Record time to
+first byte, Largest Contentful Paint and its element, and transfer size up to
+that paint.

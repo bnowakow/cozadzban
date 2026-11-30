@@ -37,6 +37,13 @@ class GeneratedArticleImageController(
         request: WebRequest,
     ): ResponseEntity<ByteArray> = serve(id, version, request, MediaType.IMAGE_JPEG) { generator.webImage(id) }
 
+    @GetMapping("/generated-images/{id}/600.jpg", produces = [MediaType.IMAGE_JPEG_VALUE])
+    fun mobileWebImage(
+        @PathVariable id: Long,
+        @RequestParam(name = "v", required = false) version: Long?,
+        request: WebRequest,
+    ): ResponseEntity<ByteArray> = serve(id, version, request, MediaType.IMAGE_JPEG) { generator.mobileWebImage(id) }
+
     private fun serve(
         id: Long,
         requestedVersion: Long?,

@@ -151,7 +151,7 @@ class StoryPageController(
         head.appendElement("link").attr("rel", "stylesheet").attr("href", SiteHeader.BRAND_STYLESHEET_URL)
         head.appendElement("link").attr("rel", "stylesheet").attr("href", "/cozadzban-header.css")
         head.appendElement("script").attr("src", SiteHeader.SCRIPT_URL).attr("defer", "")
-        head.appendElement("style").appendText(
+        head.appendElement("style").appendChild(DataNode(
             """
             body{margin:0}
             main{box-sizing:border-box;max-width:44rem;margin:calc(66px + 2rem) auto 2rem;padding:2rem;background:var(--czj-card-bg);border:1px solid var(--czj-border);border-radius:var(--czj-radius);overflow-wrap:anywhere}
@@ -173,7 +173,7 @@ class StoryPageController(
             .story-admin-actions{display:flex;gap:.75rem;margin:1rem 0;flex-wrap:wrap}
             @media(max-width:46rem){main{margin:calc(66px + 1rem) 1rem 1rem;padding:1.25rem}}
             """.trimIndent(),
-        )
+        ))
         val body = doc.body()
         SiteHeader.appendTo(body, SiteHeader.Options(
             signedIn = signedIn,
@@ -212,8 +212,15 @@ class StoryPageController(
                 .attr("href", "/?deleteArticle=${article.id}").text("Delete article")
         }
         visibleStoryImage?.let {
-            main.appendElement("img").attr("src", it).attr("alt", title)
-                .attr("onerror", "this.onerror=null;this.src='/cozadzban-logo.png'")
+            val image = main.appendElement("img").attr("src", it).attr("alt", title)
+                .attr("fetchpriority", "high")
+                .attr("onerror", "this.onerror=null;this.removeAttribute('srcset');this.src='/cozadzban-logo.png'")
+            if (generatedImage) {
+                val mobileImage = it.replace(".jpg", "/600.jpg")
+                image.attr("width", "1200").attr("height", "630")
+                    .attr("srcset", "$mobileImage 600w, $it 1200w")
+                    .attr("sizes", "(max-width: 46rem) calc(100vw - 4.5rem), 40rem")
+            }
             if (generatedImage) {
                 main.appendElement("p").attr("class", "image-credit")
                     .text(if (polish) "Ilustracja wygenerowana przez AI" else "AI-generated illustration")

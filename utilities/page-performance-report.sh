@@ -98,7 +98,7 @@ query_ms() {
 	done | sort -n | head -n 1 | awk '{printf "%.2f ms", $1}'
 }
 # Same columns and order as ArticleRepositoryCustomImpl.findPage, used by the front page.
-feed_columns="id, url, language, title, thumbnail, favicon, lead, quote, ai_summary, publisher_url,
+feed_columns="id, url, language, title, thumbnail, favicon, lead, quote, dzban, ai_summary, publisher_url,
 	created_by_user_id, source_import_type, source_import_run_id, source_facebook_proposal_id, created_at, published_at"
 echo "| Query | Execution time (best of 3) |"
 echo "|---|---:|"
@@ -154,7 +154,7 @@ done
 awk -v b="$source_bytes" -v s="$source_seconds" -v n="$source_measured" \
 	'BEGIN {printf "| Source thumbnail site copies (%d measured) | %.1f MB | %.1f s |\n", n, b / 1048576, s}'
 echo
-echo "JPEG copies on disk: $(find "$asset_dir" -maxdepth 1 -name 'article-*.jpg' 2>/dev/null | wc -l) of $(find "$asset_dir" -maxdepth 1 -name 'article-*.png' 2>/dev/null | wc -l)"
+echo "JPEG copies on disk: $(find "$asset_dir" -maxdepth 1 -name 'article-*.jpg' ! -name '*-600.jpg' 2>/dev/null | wc -l) of $(find "$asset_dir" -maxdepth 1 -name 'article-*.png' 2>/dev/null | wc -l)"
 echo
 
 echo "## 5. Caching headers"
