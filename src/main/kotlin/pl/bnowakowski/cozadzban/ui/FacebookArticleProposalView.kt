@@ -27,6 +27,7 @@ import jakarta.annotation.security.RolesAllowed
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.oauth2.core.OAuth2AuthenticatedPrincipal
 import pl.bnowakowski.cozadzban.article.ArticleRepository
+import pl.bnowakowski.cozadzban.article.normalizeDzbanName
 import pl.bnowakowski.cozadzban.enrichment.LanguageFlagCache
 import pl.bnowakowski.cozadzban.facebookimport.FacebookArticleProposal
 import pl.bnowakowski.cozadzban.facebookimport.FacebookArticleProposalService
@@ -332,7 +333,7 @@ class FacebookArticleProposalView(
         language.width = "12rem"
 
         val dzbanField = TextField("Dzban (optional)").apply {
-            value = proposal.dzban.orEmpty()
+            value = proposal.dzban.normalizeDzbanName().orEmpty()
             isReadOnly = proposal.status == FacebookArticleProposalStatus.ACCEPTED
             setWidthFull()
         }

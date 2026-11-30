@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional
 import pl.bnowakowski.cozadzban.article.ArticleInput
 import pl.bnowakowski.cozadzban.article.ArticleService
 import pl.bnowakowski.cozadzban.article.ArticleUrlConflictException
+import pl.bnowakowski.cozadzban.article.normalizeDzbanName
 import pl.bnowakowski.cozadzban.enrichment.EnrichmentException
 import pl.bnowakowski.cozadzban.security.AllowlistAuthorizationManager
 import pl.bnowakowski.cozadzban.security.MachineToMachineProperties
@@ -116,7 +117,7 @@ class FacebookArticleProposalService(
                 facebookPostUrl = proposal.facebookPostUrl?.trim()?.takeIf { it.isNotBlank() },
                 guessedLanguage = language,
                 logsCompressed = GzipTextCodec.compress(proposalLogs),
-                dzban = proposal.dzban?.trim()?.ifEmpty { null },
+                dzban = proposal.dzban.normalizeDzbanName(),
             )
             if (request.importType == FacebookImportType.APIFY) {
                 when (autoAcceptProposal(inserted, AutoAcceptReason.APIFY_NEW_PROPOSAL)) {
@@ -357,7 +358,7 @@ class FacebookArticleProposalService(
             "Facebook article proposal $id is already accepted"
         }
         val language = ArticleService.normalizeLanguage(correctedLanguage)
-        val dzban = if (reviewedDzban == null) proposal.dzban else reviewedDzban.trim().ifEmpty { null }
+        val dzban = (reviewedDzban ?: proposal.dzban).normalizeDzbanName()
         if (dzban != proposal.dzban) {
             require(proposalRepository.saveReviewedDzban(id, dzban)) {
                 "Facebook article proposal $id is no longer editable"

@@ -200,8 +200,8 @@ class StoryPageController(
             }
             meta.appendElement("time").attr("datetime", date.toString()).text(dateLabel)
         }
-        article.dzban?.let { name ->
-            meta.appendElement("span").addClass("czj-dzban-pill").text("Dzban: $name")
+        article.dzban.normalizeDzbanName()?.let { name ->
+            meta.appendElement("a").addClass("czj-dzban-pill").attr("href", dzbanFeedUrl(name)).text("Dzban: $name")
         }
         main.appendElement("h1").text(title)
         if (isAdmin && article.id != null) {

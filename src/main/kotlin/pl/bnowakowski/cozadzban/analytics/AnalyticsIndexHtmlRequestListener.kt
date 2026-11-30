@@ -10,6 +10,7 @@ import org.jsoup.nodes.DataNode
 import org.jsoup.nodes.Document
 import org.springframework.stereotype.Component
 import pl.bnowakowski.cozadzban.article.ArticleRepository
+import pl.bnowakowski.cozadzban.article.normalizeDzbanName
 import pl.bnowakowski.cozadzban.ui.SearchStructuredData
 import java.net.URI
 
@@ -39,7 +40,7 @@ class AnalyticsIndexHtmlRequestListener(
             val language = response.vaadinRequest.getParameter("lang")
             injectSearchMetadata(doc, language)
             if (response.vaadinRequest.pathInfo.orEmpty().trim('/').isEmpty()) {
-                injectHomeContent(doc, language)
+                injectHomeContent(doc, language, response.vaadinRequest.getParameter("dzban").normalizeDzbanName())
                 deferUiStylesheet(doc)
             }
             injectVaadinDevToolsBootstrap(doc)
@@ -102,7 +103,7 @@ class AnalyticsIndexHtmlRequestListener(
     }
 
     /** Visible until Vaadin renders; also gives non-JavaScript readers a useful homepage. */
-    private fun injectHomeContent(doc: Document, requestedLanguage: String?) {
+    private fun injectHomeContent(doc: Document, requestedLanguage: String?, dzban: String?) {
         val outlet = doc.selectFirst("#outlet") ?: doc.body().appendElement("div").attr("id", "outlet")
         val language = requestedLanguage?.lowercase()?.takeIf { it == "pl" || it == "en" }
         val polish = language == "pl"
@@ -114,8 +115,12 @@ class AnalyticsIndexHtmlRequestListener(
             "News and stories from different sources. Read summaries and follow links to the original publications."
         })
         main.appendElement("h2").text(if (polish) "Najnowsze historie" else "Recent stories")
+        dzban?.let { name ->
+            val filter = main.appendElement("p").text("Dzban: $name ")
+            filter.appendElement("a").attr("href", "/").text(if (polish) "Wyczyść filtr" else "Clear Dzban filter")
+        }
         val list = main.appendElement("ul")
-        articles?.findPage(0, 16, "publishedAt", "desc", language)
+        articles?.findPage(0, 16, "publishedAt", "desc", language, dzban = dzban)
             ?.asSequence()
             ?.filter { it.id != null && !it.title.isNullOrBlank() }
             ?.take(12)

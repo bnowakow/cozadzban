@@ -20,3 +20,12 @@ When a line contains multiple assignments, the next assignment also ends an
 unquoted value. Existing proposals retain their saved value on refresh.
 Apify still auto-accepts eligible proposals. An editor can correct those
 articles after publication.
+
+Names are normalized on import and when edited. For example, `jan kowalski`
+and `JAN KOWALSKI` display as `Jan Kowalski`. Deliberate forms such as
+`McDonald` and `van der Meer` are preserved. Existing values are normalized
+when displayed.
+
+The pill on either public view opens the feed with a shareable `dzban`
+query parameter. The feed matches the full name case-insensitively and offers
+a link to clear the filter.

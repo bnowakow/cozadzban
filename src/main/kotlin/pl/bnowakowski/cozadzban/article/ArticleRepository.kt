@@ -33,6 +33,7 @@ interface ArticleRepositoryCustom {
         publishedTo: Instant? = null,
         createdFrom: Instant? = null,
         createdTo: Instant? = null,
+        dzban: String? = null,
     ): List<Article>
 
     /** Counts articles matching the same filter criteria used in [findPage]. */
@@ -42,6 +43,7 @@ interface ArticleRepositoryCustom {
         publishedTo: Instant? = null,
         createdFrom: Instant? = null,
         createdTo: Instant? = null,
+        dzban: String? = null,
     ): Long
 
     /**
@@ -108,6 +110,7 @@ class ArticleRepositoryCustomImpl(
         publishedTo: Instant?,
         createdFrom: Instant?,
         createdTo: Instant?,
+        dzban: String?,
     ): List<Article> {
         val column = ArticleRepositoryCustom.SORT_COLUMN_MAP[sortField]
             ?: throw IllegalArgumentException(
@@ -120,7 +123,7 @@ class ArticleRepositoryCustomImpl(
                 "Invalid sort direction '$sortDirection'. Allowed: asc, desc"
             )
         }
-        val (whereClause, params) = buildWhereClause(language, publishedFrom, publishedTo, createdFrom, createdTo)
+        val (whereClause, params) = buildWhereClause(language, publishedFrom, publishedTo, createdFrom, createdTo, dzban)
         params["limit"] = size
         params["offset"] = page * size
         val tieBreaker = if (sortField == "publishedAt") " NULLS LAST, created_at DESC" else ""
@@ -142,8 +145,9 @@ class ArticleRepositoryCustomImpl(
         publishedTo: Instant?,
         createdFrom: Instant?,
         createdTo: Instant?,
+        dzban: String?,
     ): Long {
-        val (whereClause, params) = buildWhereClause(language, publishedFrom, publishedTo, createdFrom, createdTo)
+        val (whereClause, params) = buildWhereClause(language, publishedFrom, publishedTo, createdFrom, createdTo, dzban)
         val sql = "SELECT COUNT(*) FROM article $whereClause"
         return jdbc.queryForObject(sql, params, Long::class.java) ?: 0L
     }
@@ -277,6 +281,7 @@ class ArticleRepositoryCustomImpl(
         publishedTo: Instant?,
         createdFrom: Instant?,
         createdTo: Instant?,
+        dzban: String?,
     ): Pair<String, MutableMap<String, Any?>> {
         val conditions = mutableListOf<String>()
         val params = mutableMapOf<String, Any?>()
@@ -284,6 +289,10 @@ class ArticleRepositoryCustomImpl(
         if (!language.isNullOrBlank()) {
             conditions += "language = :language"
             params["language"] = language
+        }
+        if (!dzban.isNullOrBlank()) {
+            conditions += "lower(btrim(regexp_replace(dzban, '[[:space:]]+', ' ', 'g'))) = lower(:dzban)"
+            params["dzban"] = dzban
         }
         if (publishedFrom != null) {
             conditions += "published_at >= :publishedFrom"

@@ -122,6 +122,17 @@ class StoryPageControllerTest {
         assertEquals("https://cozadzban.pl/rss/image/42", doc.selectFirst("meta[property=og:image]")?.attr("content"))
     }
 
+    @Test
+    fun `dzban pill links to the feed for the normalized name`() {
+        whenever(articles.findById(42)).thenReturn(Optional.of(article().copy(dzban = "  łukasz   NOWAK ")))
+
+        val doc = Jsoup.parse(StoryPageController(articles).story(42).body.orEmpty())
+        val pill = doc.selectFirst("a.czj-dzban-pill")
+
+        assertEquals("Dzban: Łukasz Nowak", pill?.text())
+        assertEquals("/?dzban=%C5%81ukasz%20Nowak", pill?.attr("href"))
+    }
+
     private fun article() = Article(
         id = 42,
         url = "https://example.com/story",

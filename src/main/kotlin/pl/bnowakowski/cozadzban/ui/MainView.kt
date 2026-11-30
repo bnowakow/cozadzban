@@ -48,6 +48,8 @@ import pl.bnowakowski.cozadzban.article.ArticleContentRepository
 import pl.bnowakowski.cozadzban.article.ArticleInput
 import pl.bnowakowski.cozadzban.article.ArticleRepository
 import pl.bnowakowski.cozadzban.article.ArticleService
+import pl.bnowakowski.cozadzban.article.dzbanFeedUrl
+import pl.bnowakowski.cozadzban.article.normalizeDzbanName
 import pl.bnowakowski.cozadzban.facebookimport.FacebookCandidateApproval
 import pl.bnowakowski.cozadzban.facebookimport.FacebookCandidateApprovalDecision
 import pl.bnowakowski.cozadzban.facebookimport.FacebookCandidateApprovalHandler
@@ -114,6 +116,8 @@ class ArticleListView(
 
     // Filter state — captured by dataProvider lambdas via `this`
     private var languageFilter: String? = null
+    private var dzbanFilter: String? = null
+    private val dzbanFilterRow = HorizontalLayout()
     private var publishedFromFilter: Instant? = null
     private var publishedToFilter: Instant? = null
     private var createdFromFilter: Instant? = null
@@ -144,7 +148,7 @@ class ArticleListView(
 
             val articles = articleRepository.findPage(
                 page, requestedLimit, "publishedAt", "desc",
-                language, publishedFrom, publishedTo, createdFrom, createdTo,
+                language, publishedFrom, publishedTo, createdFrom, createdTo, dzbanFilter,
             )
             if (requestedOffset == 0) leadingArticleId = articles.firstOrNull()?.id
             logFacebookPhotoFeedFetch(
@@ -170,7 +174,7 @@ class ArticleListView(
             val createdFrom = createdFromFilter
             val createdTo = createdToFilter
             articleRepository.countFiltered(
-                language, publishedFrom, publishedTo, createdFrom, createdTo,
+                language, publishedFrom, publishedTo, createdFrom, createdTo, dzbanFilter,
             ).toInt()
         },
     )
@@ -179,6 +183,8 @@ class ArticleListView(
         installCozadzbanThemeBootstrap()
         languageFilter = VaadinServletRequest.getCurrent()?.getParameter("lang")
             ?.lowercase()?.takeIf { it == "pl" || it == "en" }
+
+        dzbanFilter = VaadinServletRequest.getCurrent()?.getParameter("dzban").normalizeDzbanName()
 
         // Resolve auth state once; dataProvider callbacks read these fields lazily
         val auth = SecurityContextHolder.getContext().authentication
@@ -241,8 +247,10 @@ class ArticleListView(
     override fun afterNavigation(event: AfterNavigationEvent) {
         val requestedLanguage = event.location.queryParameters.getSingleParameter("lang")
             .orElse(null)?.lowercase()?.takeIf { it == "pl" || it == "en" }
-        if (languageFilter != requestedLanguage) {
+        val requestedDzban = event.location.queryParameters.getSingleParameter("dzban").orElse(null).normalizeDzbanName()
+        if (languageFilter != requestedLanguage || dzbanFilter != requestedDzban) {
             languageFilter = requestedLanguage
+            dzbanFilter = requestedDzban
             refreshData()
         }
         val shouldOpenAddArticle = event.location.queryParameters
@@ -412,7 +420,9 @@ class ArticleListView(
         publishedDateRow.element.style.set("gap", "1.15rem")
         publishedDateRow.element.style.set("flex-wrap", "wrap")
 
-        filterBar.add(languageRow, publishedDateRow)
+        dzbanFilterRow.defaultVerticalComponentAlignment = Alignment.CENTER
+        dzbanFilterRow.element.style.set("flex-wrap", "wrap")
+        filterBar.add(languageRow, publishedDateRow, dzbanFilterRow)
         return filterBar
     }
 
@@ -1155,8 +1165,11 @@ class ArticleListView(
         date.element.style.set("color", "var(--lumo-secondary-text-color)")
 
         row.add(source, dot, date)
-        article.dzban?.let { name ->
-            row.add(Span("Dzban: $name").apply { addClassName("czj-dzban-pill") })
+        article.dzban.normalizeDzbanName()?.let { name ->
+            row.add(Anchor(dzbanFeedUrl(name), "Dzban: $name").apply {
+                addClassName("czj-dzban-pill")
+                element.setAttribute("router-ignore", true)
+            })
         }
         if (isAuthenticated) {
             article.sourceImportType
@@ -1764,7 +1777,7 @@ class ArticleListView(
         quoteField.maxHeight = "12rem"
         quoteField.value = article.quote ?: ""
         val dzbanField = TextField("Dzban (optional)").apply {
-            value = article.dzban.orEmpty()
+            value = article.dzban.normalizeDzbanName().orEmpty()
             setWidthFull()
         }
 
@@ -1944,6 +1957,13 @@ class ArticleListView(
     }
 
     private fun refreshData() {
+        dzbanFilterRow.removeAll()
+        dzbanFilterRow.isVisible = dzbanFilter != null
+        dzbanFilter?.let { name ->
+            val clear = Anchor("/", "Clear Dzban filter")
+            clear.element.setAttribute("router-ignore", true)
+            dzbanFilterRow.add(Span("Dzban: $name"), clear)
+        }
         leadingArticleId = null
         dataProvider = createDataProvider()
         feed.setDataProvider(dataProvider)
