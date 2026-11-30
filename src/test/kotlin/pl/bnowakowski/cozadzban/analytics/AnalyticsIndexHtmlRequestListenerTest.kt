@@ -124,7 +124,7 @@ class AnalyticsIndexHtmlRequestListenerTest {
     @Test
     fun `initial HTML exposes headings summaries and internal links without JavaScript`() {
         val articles = mock<ArticleRepository>()
-        whenever(articles.findPage(0, 16, "publishedAt", "desc", "pl")).thenReturn(listOf(
+        whenever(articles.findPage(0, 16, "publishedAt", "desc", "pl", dzban = null)).thenReturn(listOf(
             Article(id = 42, url = "https://example.com/story", language = "pl",
                 title = "Historia <pilna>", lead = "Opis <script>alert(1)</script>", createdByUserId = 987654),
             Article(id = 43, url = "https://example.com/untitled", language = "pl",
@@ -183,10 +183,10 @@ class AnalyticsIndexHtmlRequestListenerTest {
 
     private fun injectHomeContent(listener: AnalyticsIndexHtmlRequestListener, doc: org.jsoup.nodes.Document, language: String?) {
         val method = AnalyticsIndexHtmlRequestListener::class.java.getDeclaredMethod(
-            "injectHomeContent", org.jsoup.nodes.Document::class.java, String::class.java,
+            "injectHomeContent", org.jsoup.nodes.Document::class.java, String::class.java, String::class.java,
         )
         method.isAccessible = true
-        method.invoke(listener, doc, language)
+        method.invoke(listener, doc, language, null)
     }
 
     private fun injectAnalyticsScript(listener: AnalyticsIndexHtmlRequestListener, doc: org.jsoup.nodes.Document) {
