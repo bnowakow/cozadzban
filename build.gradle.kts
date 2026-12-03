@@ -14,7 +14,7 @@ plugins {
 }
 
 group = "pl.bnowakowski"
-version = "0.69.6-SNAPSHOT"
+version = "0.69.7-SNAPSHOT"
 
 java {
 	toolchain {
