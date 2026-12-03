@@ -330,9 +330,11 @@ install-claude-skills:
 # Launch Codex with the repository's copy of each skill and its sample prompt.
 CODEX_SKILL_TARGETS := $(patsubst doc/codex-skills/SKIL_%/SKILL.md,codex-%,$(wildcard doc/codex-skills/SKIL_*/SKILL.md))
 .PHONY: $(CODEX_SKILL_TARGETS) codex-upgrade-deps-and-java
+codex-bump-dependencies codex-upgrade-java-lts: CODEX_SKILL_SUBCOMMAND := exec
+
 $(CODEX_SKILL_TARGETS): codex-%: doc/codex-skills/SKIL_%/prompt.txt doc/codex-skills/SKIL_%/SKILL.md
 	@prompt=$$(cat "$<") && \
-		CODEX_HOME="$(CODEX_HOME)" "$(CODEX_BIN)" --model "$(CODEX_MODEL)" \
+		CODEX_HOME="$(CODEX_HOME)" "$(CODEX_BIN)" $(CODEX_SKILL_SUBCOMMAND) --model "$(CODEX_MODEL)" \
 			--config 'model_reasoning_effort="$(CODEX_REASONING_EFFORT)"' \
 			--dangerously-bypass-approvals-and-sandbox \
 			"Read and follow the repository skill at $(dir $<)SKILL.md. $$prompt"

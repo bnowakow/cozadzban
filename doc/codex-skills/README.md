@@ -9,13 +9,13 @@ Repository-provided skills live in `doc/codex-skills/SKIL_*`. The same `SKILL.md
 | List commands and sample prompts | `make codex-skill-prompts` | `make claude-skill-prompts` |
 | Invoke | `make codex-<name>` or the sample prompt | `/<name>` or the sample prompt |
 
-Each `make codex-<name>` target opens an interactive Codex CLI session with the skill's sample prompt. It uses the repository's `SKILL.md` directly and works without installing the project skills. Have `codex` on your `PATH` or pass `CODEX_BIN=/path/to/codex` to Make.
+Each `make codex-<name>` target launches Codex with the skill's sample prompt and the repository's `SKILL.md`. Have `codex` on your `PATH` or pass `CODEX_BIN=/path/to/codex` to Make.
 
 The skill targets use `gpt-6.1-terra` with `low` reasoning by default. Pass `CODEX_MODEL=<model>` or `CODEX_REASONING_EFFORT=<effort>` to Make to override these settings.
 
 These targets launch Codex with `--dangerously-bypass-approvals-and-sandbox`. Codex runs shell commands without approval prompts or sandbox restrictions.
 
-Run `make codex-upgrade-deps-and-java` to start the dependency bump session, followed by the Java LTS upgrade session once the first exits successfully.
+`make codex-bump-dependencies` and `make codex-upgrade-java-lts` use `codex exec` and exit after printing their results. `make codex-upgrade-deps-and-java` starts the Java upgrade when the dependency command exits successfully. The other skill targets open interactive sessions.
 
 ## Available Skills
 
