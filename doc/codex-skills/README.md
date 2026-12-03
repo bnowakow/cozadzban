@@ -11,7 +11,7 @@ Repository-provided skills live in `doc/codex-skills/SKIL_*`. The same `SKILL.md
 
 Each `make codex-<name>` target opens an interactive Codex CLI session with the skill's sample prompt. It uses the repository's `SKILL.md` directly and works without installing the project skills. Have `codex` on your `PATH` or pass `CODEX_BIN=/path/to/codex` to Make.
 
-The skill targets use `gpt-6.1-sol` by default. To use another model available to your account, pass `CODEX_MODEL=<model>` to Make.
+The skill targets use `gpt-6.1-terra` with `low` reasoning by default. Pass `CODEX_MODEL=<model>` or `CODEX_REASONING_EFFORT=<effort>` to Make to override these settings.
 
 These targets launch Codex with `--dangerously-bypass-approvals-and-sandbox`. Codex runs shell commands without approval prompts or sandbox restrictions.
 

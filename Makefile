@@ -81,7 +81,8 @@ LOCAL_GID ?= $(shell id -g)
 APP_BUILD_COMMIT ?= $(shell git rev-parse --short=8 HEAD 2>/dev/null || echo unknown)
 CODEX_HOME ?= $(HOME)/.codex
 CODEX_BIN ?= codex
-CODEX_MODEL ?= gpt-6.1-sol
+CODEX_MODEL ?= gpt-6.1-terra
+CODEX_REASONING_EFFORT ?= low
 CLAUDE_CONFIG_DIR ?= $(HOME)/.claude
 SDKMAN_JAVA_HOME ?= $(HOME)/.sdkman/candidates/java/current
 ifneq ($(wildcard $(SDKMAN_JAVA_HOME)/bin/java),)
@@ -332,6 +333,7 @@ CODEX_SKILL_TARGETS := $(patsubst doc/codex-skills/SKIL_%/SKILL.md,codex-%,$(wil
 $(CODEX_SKILL_TARGETS): codex-%: doc/codex-skills/SKIL_%/prompt.txt doc/codex-skills/SKIL_%/SKILL.md
 	@prompt=$$(cat "$<") && \
 		CODEX_HOME="$(CODEX_HOME)" "$(CODEX_BIN)" --model "$(CODEX_MODEL)" \
+			--config 'model_reasoning_effort="$(CODEX_REASONING_EFFORT)"' \
 			--dangerously-bypass-approvals-and-sandbox \
 			"Read and follow the repository skill at $(dir $<)SKILL.md. $$prompt"
 
