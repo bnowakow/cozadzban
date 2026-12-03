@@ -10,11 +10,11 @@ plugins {
 	kotlin("plugin.spring") version "2.3.21"
 	id("org.springframework.boot") version "4.1.3"
 	id("io.spring.dependency-management") version "1.1.7"
-	id("com.vaadin") version "25.3.5"
+	id("com.vaadin") version "25.3.7"
 }
 
 group = "pl.bnowakowski"
-version = "0.68.5-SNAPSHOT"
+version = "0.69.0-SNAPSHOT"
 
 java {
 	toolchain {
@@ -26,10 +26,10 @@ repositories {
 	mavenCentral()
 }
 
-extra["vaadinVersion"] = "25.3.5"
+extra["vaadinVersion"] = "25.3.7"
 // Spring Boot pins older Selenium and OpenTelemetry than selenium-java needs; the older
 // ones, and the Guava they bring, have known CVEs.
-extra["selenium.version"] = "4.53.0"
+extra["selenium.version"] = "4.54.0"
 extra["opentelemetry.version"] = "1.68.0"
 
 vaadin {
@@ -54,7 +54,7 @@ dependencies {
 	// SVG to PNG for Claude-drawn article illustrations. The JDK already provides the xml-apis classes.
 	implementation("org.apache.xmlgraphics:batik-transcoder:1.20") { exclude(group = "xml-apis", module = "xml-apis") }
 	implementation("org.apache.xmlgraphics:batik-codec:1.20") { exclude(group = "xml-apis", module = "xml-apis") }
-	implementation("org.seleniumhq.selenium:selenium-java:4.53.0")
+	implementation("org.seleniumhq.selenium:selenium-java:4.54.0")
 	implementation("org.springframework.boot:spring-boot-starter-oauth2-client")
 	implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
 	implementation("org.springframework.boot:spring-boot-starter-zipkin")

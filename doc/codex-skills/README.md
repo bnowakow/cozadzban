@@ -6,8 +6,16 @@ Repository-provided skills live in `doc/codex-skills/SKIL_*`. The same `SKILL.md
 | --- | --- | --- |
 | Install | `make install-codex-skills` | `make install-claude-skills` |
 | Installed to | `$CODEX_HOME/skills/SKIL_<name>` (default `~/.codex`) | `$CLAUDE_CONFIG_DIR/skills/<name>` (default `~/.claude`) |
-| Show sample prompts | `make codex-skill-prompts` | `make claude-skill-prompts` |
-| Invoke | Use the sample prompt | `/<name>` or the sample prompt |
+| List commands and sample prompts | `make codex-skill-prompts` | `make claude-skill-prompts` |
+| Invoke | `make codex-<name>` or the sample prompt | `/<name>` or the sample prompt |
+
+Each `make codex-<name>` target opens an interactive Codex CLI session with the skill's sample prompt. It uses the repository's `SKILL.md` directly and works without installing the project skills. Have `codex` on your `PATH` or pass `CODEX_BIN=/path/to/codex` to Make.
+
+The skill targets use `gpt-6.1-sol` by default. To use another model available to your account, pass `CODEX_MODEL=<model>` to Make.
+
+These targets launch Codex with `--dangerously-bypass-approvals-and-sandbox`. Codex runs shell commands without approval prompts or sandbox restrictions.
+
+Run `make codex-upgrade-deps-and-java` to start the dependency bump session, followed by the Java LTS upgrade session once the first exits successfully.
 
 ## Available Skills
 

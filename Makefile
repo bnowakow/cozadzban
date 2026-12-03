@@ -66,7 +66,8 @@ help:
 	@printf "    %-31s %s\n" "install-git-hooks" "Configure repository git hooks"
 	@printf "    %-31s %s\n" "install-codex-skills" "Install all project Codex skills into CODEX_HOME"
 	@printf "    %-31s %s\n" "install-claude-skills" "Install all project skills into Claude Code's CLAUDE_CONFIG_DIR"
-	@printf "    %-31s %s\n" "codex-skill-prompts" "Show sample prompts for project Codex skills"
+	@printf "    %-31s %s\n" "codex-skill-prompts" "List project Codex skill targets and their prompts"
+	@printf "    %-31s %s\n" "codex-upgrade-deps-and-java" "Run the Codex dependency bump, then the Java LTS upgrade"
 	@printf "    %-31s %s\n" "claude-skill-prompts" "Show slash commands and sample prompts for project Claude skills"
 	@printf "\n"
 
@@ -79,6 +80,8 @@ LOCAL_UID ?= $(shell id -u)
 LOCAL_GID ?= $(shell id -g)
 APP_BUILD_COMMIT ?= $(shell git rev-parse --short=8 HEAD 2>/dev/null || echo unknown)
 CODEX_HOME ?= $(HOME)/.codex
+CODEX_BIN ?= codex
+CODEX_MODEL ?= gpt-6.1-sol
 CLAUDE_CONFIG_DIR ?= $(HOME)/.claude
 SDKMAN_JAVA_HOME ?= $(HOME)/.sdkman/candidates/java/current
 ifneq ($(wildcard $(SDKMAN_JAVA_HOME)/bin/java),)
@@ -322,16 +325,29 @@ install-claude-skills:
 	fi
 	@echo "✓ Claude skills installed to $(CLAUDE_CONFIG_DIR)/skills"
 
-# Show sample prompts for repository-provided Codex skills.
+# Launch Codex with the repository's copy of each skill and its sample prompt.
+CODEX_SKILL_TARGETS := $(patsubst doc/codex-skills/SKIL_%/SKILL.md,codex-%,$(wildcard doc/codex-skills/SKIL_*/SKILL.md))
+.PHONY: $(CODEX_SKILL_TARGETS) codex-upgrade-deps-and-java
+$(CODEX_SKILL_TARGETS): codex-%: doc/codex-skills/SKIL_%/prompt.txt doc/codex-skills/SKIL_%/SKILL.md
+	@prompt=$$(cat "$<") && \
+		CODEX_HOME="$(CODEX_HOME)" "$(CODEX_BIN)" --model "$(CODEX_MODEL)" \
+			--dangerously-bypass-approvals-and-sandbox \
+			"Read and follow the repository skill at $(dir $<)SKILL.md. $$prompt"
+
+codex-upgrade-deps-and-java:
+	@$(MAKE) codex-bump-dependencies
+	@$(MAKE) codex-upgrade-java-lts
+
+# Show commands and sample prompts for repository-provided Codex skills.
 codex-skill-prompts:
-	@printf "Codex skill sample prompts\n\n"
+	@printf "Codex skill targets and sample prompts\n\n"
 	@count=0; \
 	missing=0; \
 	for skill in doc/codex-skills/SKIL_*; do \
 		if [ -d "$$skill" ]; then \
 			name=$$(basename "$$skill" | sed 's/^SKIL_//'); \
 			prompt="$$skill/prompt.txt"; \
-			printf '\033[1;94m%s\033[0m\n' "$$name"; \
+			printf '\033[1;94mmake codex-%s\033[0m\n' "$$name"; \
 			if [ -f "$$prompt" ]; then \
 				sed 's/^/  /' "$$prompt"; \
 			else \
