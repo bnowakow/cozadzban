@@ -79,7 +79,7 @@
       "vite": "8.3.8",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "b3d716bf3fc7c592e115621117321418115c6c8b931c3e18f12178e98a6086c3"
+    "hash": "70c73a38878a4d5c4e358648db0e1e8d67cdb1d949cf28571eee06dd3666c390"
   },
   "overrides": {
     "@vaadin/a11y-base": "25.3.7",

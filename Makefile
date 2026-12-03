@@ -275,6 +275,7 @@ docker-test: no-tests-on-deployment-server
 # Run the live enrichment tests that `make test` skips. They fetch real Facebook, NYT, WSJ and
 # YouTube pages, so failures can come from the sites changing, blocking or showing a CAPTCHA.
 test-live-external-sites: no-tests-on-deployment-server
+	RUN_LIVE_FACEBOOK_MZIMU_VERIFICATION=true \
 	RUN_LIVE_FACEBOOK_PHOTO_EXAMPLES=true \
 	RUN_LIVE_FACEBOOK_PHOTO_SCRATCH=true \
 	RUN_LIVE_NYT_VERIFICATION=true \

@@ -7,12 +7,14 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
 import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.web.client.RestClient
 
 @ExtendWith(OutputCaptureExtension::class)
+@EnabledIfEnvironmentVariable(named = "RUN_LIVE_FACEBOOK_MZIMU_VERIFICATION", matches = "true")
 class LiveFacebookMzimuFallbackVerificationTest {
 
     @Test
