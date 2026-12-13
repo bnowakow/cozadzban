@@ -484,33 +484,7 @@ docker-upgrade-no-cache: docker-upgrade-log-owner docker-data-permissions
 
 # Run on a laptop to pull both role-specific files from the server and activate them.
 sync-env-files-from-server-to-laptop:
-	@set -e; \
-	if [ "$$(hostname)" = "ovh.bnowakowski.pl" ]; then \
-		echo "Run this target from a laptop, not the deployment server." >&2; \
-		exit 1; \
-	fi; \
-	umask 077; \
-	server_env=$$(mktemp .env.server.XXXXXX); \
-	worker_env=$$(mktemp .env.worker.XXXXXX); \
-	active_env=$$(mktemp .env.XXXXXX); \
-	trap 'rm -f "$$server_env" "$$worker_env" "$$active_env"' EXIT; \
-	rsync -a --no-perms $(ENV_SYNC_HOST):$(ENV_SYNC_DIR)/.env.server "$$server_env"; \
-	rsync -a --no-perms $(ENV_SYNC_HOST):$(ENV_SYNC_DIR)/.env.worker "$$worker_env"; \
-	if ! ssh $(ENV_SYNC_HOST) "cat $(ENV_SYNC_DIR)/.env.server" | cmp -s "$$server_env" -; then \
-		echo "Server .env.server verification failed; local env files were not changed." >&2; \
-		exit 1; \
-	fi; \
-	if ! ssh $(ENV_SYNC_HOST) "cat $(ENV_SYNC_DIR)/.env.worker" | cmp -s "$$worker_env" -; then \
-		echo "Server .env.worker verification failed; local env files were not changed." >&2; \
-		exit 1; \
-	fi; \
-	cp "$$worker_env" "$$active_env"; \
-	ssh $(ENV_SYNC_HOST) "cd $(ENV_SYNC_DIR) && cp .env.server .env && cmp -s .env.server .env"; \
-	chmod 600 "$$server_env" "$$worker_env" "$$active_env"; \
-	mv -f "$$server_env" .env.server; \
-	mv -f "$$worker_env" .env.worker; \
-	mv -f "$$active_env" .env; \
-	echo "Pulled server .env.server and .env.worker; activated server and laptop .env files"
+	@bash scripts/pull-env.sh "$(ENV_SYNC_HOST)" "$(ENV_SYNC_DIR)"
 
 # Run on a laptop to push both role-specific files to the server and activate them.
 sync-env-files-from-laptop-to-server:

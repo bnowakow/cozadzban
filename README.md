@@ -40,6 +40,8 @@ Run these targets from the laptop; they require SSH access to the configured ser
 | `make sync-env-files-from-laptop-to-server` | Laptop `.env.server` → server `.env.server` → server `.env`; laptop `.env.worker` → server `.env.worker` and laptop `.env` |
 | `make sync-env-files-from-server-to-laptop` | Server `.env.server` → laptop `.env.server` and server `.env`; server `.env.worker` → laptop `.env.worker` and laptop `.env` |
 
+For SSH connection failures, see the [OVH timeout investigation and server checks](doc/OVH_SSH_TIMEOUT.md).
+
 Key settings:
 
 | Variable | Description | Default |

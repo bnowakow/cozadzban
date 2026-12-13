@@ -58,6 +58,7 @@ out/
 .env
 .env.server
 .env.worker
+.env.pull.*/
 src/main/resources/facebook.properties
 # misc
 logs/
