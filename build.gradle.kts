@@ -10,11 +10,11 @@ plugins {
 	kotlin("plugin.spring") version "2.3.21"
 	id("org.springframework.boot") version "4.1.3"
 	id("io.spring.dependency-management") version "1.1.7"
-	id("com.vaadin") version "25.3.7"
+	id("com.vaadin") version "25.3.10"
 }
 
 group = "pl.bnowakowski"
-version = "0.69.8-SNAPSHOT"
+version = "0.69.9-SNAPSHOT"
 
 java {
 	toolchain {
@@ -26,7 +26,7 @@ repositories {
 	mavenCentral()
 }
 
-extra["vaadinVersion"] = "25.3.7"
+extra["vaadinVersion"] = "25.3.10"
 // Keep Selenium newer than the Spring Boot BOM to include its security fixes.
 extra["selenium.version"] = "4.55.0"
 extra["opentelemetry.version"] = "1.68.0"
