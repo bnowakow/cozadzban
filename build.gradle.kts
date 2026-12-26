@@ -8,13 +8,13 @@ import java.util.concurrent.TimeUnit
 plugins {
 	kotlin("jvm") version "2.3.21"
 	kotlin("plugin.spring") version "2.3.21"
-	id("org.springframework.boot") version "4.1.3"
+	id("org.springframework.boot") version "4.1.4"
 	id("io.spring.dependency-management") version "1.1.7"
-	id("com.vaadin") version "25.3.10"
+	id("com.vaadin") version "25.3.11"
 }
 
 group = "pl.bnowakowski"
-version = "0.69.9-SNAPSHOT"
+version = "0.69.10-SNAPSHOT"
 
 java {
 	toolchain {
@@ -26,7 +26,7 @@ repositories {
 	mavenCentral()
 }
 
-extra["vaadinVersion"] = "25.3.10"
+extra["vaadinVersion"] = "25.3.11"
 // Keep Selenium newer than the Spring Boot BOM to include its security fixes.
 extra["selenium.version"] = "4.55.0"
 extra["opentelemetry.version"] = "1.68.0"
