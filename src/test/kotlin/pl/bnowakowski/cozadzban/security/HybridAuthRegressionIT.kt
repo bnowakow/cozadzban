@@ -369,8 +369,15 @@ class HybridAuthRegressionIT {
 
     @Test
     fun `anonymous user can access OpenAPI docs`() {
-        mockMvc.get("/v3/api-docs")
+        val response = mockMvc.get("/v3/api-docs")
             .andExpect { status { isOk() } }
+            .andReturn().response.contentAsString
+        val document = com.fasterxml.jackson.databind.ObjectMapper().readTree(response)
+        val schemaRef = document.path("paths").path("/api/articles").path("post")
+            .path("requestBody").path("content").path("application/json").path("schema").path("\$ref").asText()
+        val schema = document.path("components").path("schemas").path(schemaRef.substringAfterLast('/'))
+        val required = schema.path("required").map { it.asText() }.toSet()
+        assertEquals(setOf("url", "language"), required)
     }
 
     @Test

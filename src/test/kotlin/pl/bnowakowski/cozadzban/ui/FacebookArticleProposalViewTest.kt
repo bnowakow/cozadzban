@@ -99,7 +99,7 @@ class FacebookArticleProposalViewTest {
 
         assertEquals("https://example.com/story", anchor.href)
         assertEquals("_blank", anchor.target.orElse(null))
-        assertTrue(anchor.element.getAttribute("rel").contains("noopener"))
+        assertTrue(anchor.element.getAttribute("rel")?.contains("noopener") == true)
     }
 
     @Test

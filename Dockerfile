@@ -9,6 +9,11 @@ RUN npm install --global --prefix=/opt/claude @anthropic-ai/claude-code@2.1.346
 
 FROM eclipse-temurin:25-jdk-jammy AS build
 
+# Vaadin 25.4 builds the frontend with Node.js 26, which requires libatomic.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /workspace
 ARG APP_BUILD_COMMIT=unknown
 

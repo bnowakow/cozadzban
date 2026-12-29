@@ -6,15 +6,15 @@ import java.time.Duration
 import java.util.concurrent.TimeUnit
 
 plugins {
-	kotlin("jvm") version "2.3.21"
-	kotlin("plugin.spring") version "2.3.21"
-	id("org.springframework.boot") version "4.1.4"
+	kotlin("jvm") version "2.4.21"
+	kotlin("plugin.spring") version "2.4.21"
+	id("org.springframework.boot") version "4.2.1"
 	id("io.spring.dependency-management") version "1.1.7"
-	id("com.vaadin") version "25.3.11"
+	id("com.vaadin") version "25.4.1"
 }
 
 group = "pl.bnowakowski"
-version = "0.69.10-SNAPSHOT"
+version = "0.69.11-SNAPSHOT"
 
 java {
 	toolchain {
@@ -26,10 +26,9 @@ repositories {
 	mavenCentral()
 }
 
-extra["vaadinVersion"] = "25.3.11"
+extra["vaadinVersion"] = "25.4.1"
 // Keep Selenium newer than the Spring Boot BOM to include its security fixes.
 extra["selenium.version"] = "4.55.0"
-extra["opentelemetry.version"] = "1.68.0"
 
 vaadin {
 	forceProductionBuild = providers.gradleProperty("forceVaadinProductionBuild")
@@ -62,9 +61,9 @@ dependencies {
 	implementation("io.micrometer:micrometer-tracing-bridge-brave")
 	implementation("org.flywaydb:flyway-database-postgresql")
 	implementation("org.jetbrains.kotlin:kotlin-reflect")
-	// Springdoc 3.2.1 marks defaulted request fields as required in the published API.
-	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0")
+	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1")
 	implementation("tools.jackson.module:jackson-module-kotlin")
+	implementation("com.fasterxml.jackson.core:jackson-databind")
 	compileOnly("org.projectlombok:lombok")
 	developmentOnly("org.springframework.boot:spring-boot-devtools")
 	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
@@ -73,6 +72,7 @@ dependencies {
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testImplementation("org.springframework.security:spring-security-test")
 	testImplementation("org.mockito.kotlin:mockito-kotlin:5.4.0")
+	testImplementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
 	testImplementation("org.springframework.boot:spring-boot-micrometer-tracing-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-batch-test")
